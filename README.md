@@ -59,7 +59,7 @@ class Example {
 - **Degenerate input.** `GeometryAlgorithms.convexHull` can return zero points, one point or the two extreme endpoints. [GeometryEngine.hull](src/main/java/com/nikolat24/geometry/engine/GeometryEngine.java) requires at least three boundary vertices and throws `GeometryException` otherwise.
 - **Precision.** The hull uses the determinant sign computed from `BigDecimal.valueOf` for each finite coordinate. The separate `areCollinear` query and [triangle constructor](src/main/java/com/nikolat24/geometry/model/Triangle.java) apply an absolute tolerance of 10⁻⁹ to twice the area.
 - **Centroids.** [Polygon](src/main/java/com/nikolat24/geometry/model/Polygon.java) expects a simple ring in boundary order. Reversing the ring changes the signed area’s sign and preserves the centroid. A zero-area ring has no area centroid. The constructor does not check for self-intersections.
-- **Lines.** Parallel and coincident lines return `Optional.empty()`. The intersection test normalizes both directions and applies a 10⁻⁹ tolerance to the sine of the angle between them. Vector and distance operations require representable double-precision results.
+- **Lines.** Parallel and coincident lines return `Optional.empty()`. The parallelism test normalizes both directions and applies a 10⁻⁹ tolerance to the sine of the angle between them. [Line2D](src/main/java/com/nikolat24/geometry/model/Line2D.java) uses decimal coefficients in *ax + by = c* for intersections, projections and distances to preserve small offsets from distant reference points. Vector and distance operations require representable double-precision results.
 
 ## Verification
 

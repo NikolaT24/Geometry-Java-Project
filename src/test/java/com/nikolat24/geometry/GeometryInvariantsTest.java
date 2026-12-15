@@ -67,6 +67,18 @@ class GeometryInvariantsTest {
     assertTrue(GeometryAlgorithms.intersection(diagonal, diagonal).isEmpty());
     Line2D parallel = Line2D.through(new Point2D(0, 1), new Point2D(3, 4));
     assertTrue(GeometryAlgorithms.intersection(diagonal, parallel).isEmpty());
+
+    // x = y intersects x = 1 at (1, 1), however far away its anchor lies.
+    Point2D base = new Point2D(1, 0);
+    Line2D vertical = new Line2D(base, new Vector2D(0, 1));
+    for (double offset : new double[] {0, 1e16, -1e300}) {
+      Line2D shifted = new Line2D(new Point2D(offset, offset), new Vector2D(1, 1));
+      Point2D expected = new Point2D(1, 1);
+      assertEquals(expected, GeometryAlgorithms.intersection(shifted, vertical).orElseThrow());
+      assertEquals(expected, GeometryAlgorithms.intersection(vertical, shifted).orElseThrow());
+      assertEquals(new Point2D(0.5, 0.5), shifted.projection(base));
+      assertEquals(Math.sqrt(0.5), shifted.distanceTo(base), 1e-15);
+    }
   }
 
   @Test
@@ -90,9 +102,11 @@ class GeometryInvariantsTest {
   }
 
   @Test
-  void finiteMidpointsAndCentroidsSurviveAnOverflowingSum() {
+  void finiteResultsSurviveOverflowingIntermediateValues() {
     Point2D high = new Point2D(Double.MAX_VALUE, 0);
     assertEquals(high, high.midpoint(high));
+    Line2D line = new Line2D(high, new Vector2D(-Double.MAX_VALUE, 0));
+    assertEquals(new Point2D(-Double.MAX_VALUE, 0), line.at(2));
     Circle circle = GeometryAlgorithms.circleFromDiameter(high, new Point2D(-Double.MAX_VALUE, 0));
     assertEquals(ORIGIN, circle.center());
     assertEquals(Double.MAX_VALUE, circle.radius());

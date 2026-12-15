@@ -3,7 +3,6 @@ package com.nikolat24.geometry.algorithms;
 import com.nikolat24.geometry.model.Circle;
 import com.nikolat24.geometry.model.Line2D;
 import com.nikolat24.geometry.model.Point2D;
-import com.nikolat24.geometry.model.Vector2D;
 import com.nikolat24.geometry.util.Epsilon;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -14,12 +13,7 @@ public final class GeometryAlgorithms {
   private GeometryAlgorithms() {}
 
   public static Optional<Point2D> intersection(Line2D first, Line2D second) {
-    Vector2D u = first.direction().normalize();
-    Vector2D v = second.direction().normalize();
-    double sine = u.cross(v);
-    if (Epsilon.isZero(sine)) return Optional.empty();
-    Vector2D delta = first.point().vectorTo(second.point());
-    return Optional.of(first.point().add(u.scale(delta.cross(v) / sine)));
+    return first.intersection(second);
   }
 
   public static double orientation(Point2D a, Point2D b, Point2D c) {
