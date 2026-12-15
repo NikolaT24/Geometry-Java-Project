@@ -1,20 +1,19 @@
 # Geometry Lab
 
-A Java 17 library and command-line calculator for planar geometry. Give it a cloud of points and it returns the convex hull, area, perimeter and centroid. The library also handles lines, segments, circles and triangles.
+Geometry Lab is a Java 17 library and command-line calculator for planar geometry. It finds the convex hull of a point set and computes the resulting polygon’s area, perimeter and centroid. The library also supports lines, segments, triangles and circles.
 
-[Try the interactive example](https://nikolatopalov.com/work/geometry-engine/) · [Algorithms](src/main/java/com/nikolat24/geometry/algorithms/GeometryAlgorithms.java) · [Tests](src/test/java/com/nikolat24/geometry)
+[Move the fourth point](https://nikolatopalov.com/work/geometry-engine/#hull-example) · [Explore the algorithms](src/main/java/com/nikolat24/geometry/algorithms/GeometryAlgorithms.java) · [Read the tests](src/test/java/com/nikolat24/geometry)
 
-## Run it
+## Build and run
 
-Use a JDK (17 or 21) and Maven 3.9. Run these commands from the directory containing `pom.xml`. Maven fetches the test and build dependencies on the first run. The resulting JAR has no external runtime dependencies.
+From the repository root, use Maven 3.9 with JDK 17 or 21. Maven fetches the build and test dependencies on the first run. The resulting JAR has no external runtime dependencies.
 
 ```sh
 mvn clean verify
-java -jar target/geometry-lab-1.0.0.jar
 java -jar target/geometry-lab-1.0.0.jar "0,0;4,0;0,3;1,1"
 ```
 
-With no arguments, the demo builds a five-vertex hull of area **18** and computes the area of a 3–4–5 triangle. In the second example, the point (1, 1) lies inside the triangle. It drops out of the boundary, leaving this output.
+The point (1, 1) lies inside the triangle, so the boundary has three vertices.
 
 ```text
 Hull: 0.0,0.0;4.0,0.0;0.0,3.0
@@ -22,11 +21,23 @@ Polygon[vertices=3, area=6.0, perimeter=12.0]
 Centroid: (1.3333333333333333, 1.0)
 ```
 
-![The five-point example on the left and a 3–4–5 triangle with one interior point on the right](docs/hulls.svg)
+Change only the last point in the command to reproduce the [interactive example](https://nikolatopalov.com/work/geometry-engine/#hull-example).
 
-Quote the whole list. Separate points with semicolons and coordinates with a comma. Parentheses, decimal fractions and scientific notation are accepted. Use `--help` for a reminder. Invalid input exits with status 2. A malformed coordinate is reported with its point number.
+| Fourth point | Position | Hull vertices | Area | Perimeter |
+| --- | --- | ---: | ---: | ---: |
+| `1,1` | Inside the triangle | 3 | 6 | 12 |
+| `2,1.5` | On the hypotenuse | 3 | 6 | 12 |
+| `4,3` | Fourth corner of a rectangle | 4 | 12 | 14 |
+
+Run the JAR without arguments for the five-point example on the left. The right diagram shows the first row of the table.
+
+![A five-vertex hull of area 18 and a triangular hull of area 6 with one interior point](docs/hulls.svg)
+
+**Input format.** Quote the entire list, separate points with semicolons and write each point as `x,y`. The [parser](src/main/java/com/nikolat24/geometry/io/GeometryParser.java) accepts parentheses, decimal fractions and scientific notation. The CLI reports the index of a malformed point, exits with status 2 for invalid input and supports `--help`.
 
 ## Use the library
+
+Save this as `Example.java` and run `java -cp target/geometry-lab-1.0.0.jar Example.java` after the Maven build.
 
 ```java
 import com.nikolat24.geometry.engine.GeometryEngine;
@@ -42,16 +53,14 @@ class Example {
 }
 ```
 
-## Geometry conventions
+## Geometric conventions
 
-- **Hull.** Andrew’s monotone chain sorts the points and walks the lower and upper boundaries in O(n log n) time. Vertices are listed counterclockwise from the leftmost, lowest point. Interior edge points and duplicates are omitted. The first point is not repeated at the end.
-- **Degenerate input.** `GeometryAlgorithms.convexHull` returns an empty list, a single point or the two extreme endpoints when appropriate. `GeometryEngine.hull` requires a polygon and throws `GeometryException` if fewer than three boundary vertices remain.
-- **Orientation.** The turn test takes the sign of a determinant computed with `BigDecimal.valueOf` on each finite double. Decimal points such as (0, 0), (0.1, 0.3) and (0.3, 0.9) stay on one line. The separate `areCollinear` query and triangle constructor use a tolerance of 10⁻⁹ on absolute doubled area.
-- **Centers.** `Polygon` expects a simple ring in boundary order. The centroid weights signed triangles by area. Reversing the ring reverses the signed area and leaves the centroid unchanged. A zero-area ring has no area centroid. Self-intersections are not checked.
-- **Lines.** Parallel and coincident lines have no unique intersection and return `Optional.empty()`. Normalized directions keep the 10⁻⁹ angular tolerance independent of direction length. Distance and vector operations use double precision, so intermediate differences and final results must fit in a double.
+- **Boundary order.** Andrew’s monotone chain takes O(*n* log *n*) time. The hull starts at the smallest *x*, breaking ties by smallest *y*, and proceeds counterclockwise. It omits duplicates and intermediate points along each edge. The first vertex appears only once.
+- **Degenerate input.** `GeometryAlgorithms.convexHull` can return zero points, one point or the two extreme endpoints. [GeometryEngine.hull](src/main/java/com/nikolat24/geometry/engine/GeometryEngine.java) requires at least three boundary vertices and throws `GeometryException` otherwise.
+- **Precision.** The hull uses the determinant sign computed from `BigDecimal.valueOf` for each finite coordinate. The separate `areCollinear` query and [triangle constructor](src/main/java/com/nikolat24/geometry/model/Triangle.java) apply an absolute tolerance of 10⁻⁹ to twice the area.
+- **Centroids.** [Polygon](src/main/java/com/nikolat24/geometry/model/Polygon.java) expects a simple ring in boundary order. Reversing the ring changes the signed area’s sign and preserves the centroid. A zero-area ring has no area centroid. The constructor does not check for self-intersections.
+- **Lines.** Parallel and coincident lines return `Optional.empty()`. The intersection test normalizes both directions and applies a 10⁻⁹ tolerance to the sine of the angle between them. Vector and distance operations require representable double-precision results.
 
-## Regression tests
+## Verification
 
-The original triangle constructor read record fields before Java assigned them. The [constructor](src/main/java/com/nikolat24/geometry/model/Triangle.java) now validates its incoming vertices. The tests exercise the original crash, reversed vertices, decimal collinearity, projections at different scales and malformed input. A seeded test checks that every edge of each of 100 random hulls keeps all input points on the same side or on the edge.
-
-The unused numbered formula helpers have been retired from the library. Their [original source](https://github.com/NikolaT24/Geometry-Java-Project/blob/115a8de84b952884e8e7d03e0422bc3c06f4c023/src/main/java/com/nikolat24/geometry/algorithms/GeometryFormulaCatalog.java) remains available for earlier experiments.
+[CI](.github/workflows/verify.yml) runs the JUnit suite and the packaged demo on JDK 17 and 21. The [invariant tests](src/test/java/com/nikolat24/geometry/GeometryInvariantsTest.java) generate 100 seeded point clouds. For each one, they check that every point lies on or to the left of every directed hull edge, shuffling the input preserves the hull, and taking the hull twice gives the same result. [Boundary tests](src/test/java/com/nikolat24/geometry/GeometryBoundaryTest.java) and [CLI tests](src/test/java/com/nikolat24/geometry/app/GeometryLabAppTest.java) cover numerical limits and input errors.
