@@ -21,3 +21,10 @@ Thumbs.db
 *.swp
 
 .env
+.env.*
+!.env.example
+
+/out/
+hs_err_pid*.log
+*.hprof
+!.mvn/wrapper/maven-wrapper.jar

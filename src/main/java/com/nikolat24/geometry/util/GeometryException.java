@@ -1,5 +1,14 @@
 package com.nikolat24.geometry.util;
 
-public class GeometryException extends RuntimeException {
-    public GeometryException(String message) { super(message); }
+/** Indicates invalid coordinates or an undefined geometric operation. */
+public class GeometryException extends IllegalArgumentException {
+  private static final long serialVersionUID = 1L;
+
+  public GeometryException(String message) {
+    super(message);
+  }
+
+  public GeometryException(String message, Throwable cause) {
+    super(message, cause);
+  }
 }
