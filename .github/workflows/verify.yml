@@ -19,3 +19,12 @@ jobs:
       - run: mvn --batch-mode --no-transfer-progress clean verify
       - name: Run the packaged demo
         run: java -jar target/geometry-lab-1.0.0.jar
+      - name: Check that the CLI explains when a graphical desktop is missing
+        run: |
+          status=0
+          java -Djava.awt.headless=true -jar target/geometry-lab-1.0.0.jar --gui 2> error.txt || status=$?
+          test "$status" -eq 2
+          grep -F "graphical desktop" error.txt
+      - name: Click and resize the packaged Swing canvas
+        timeout-minutes: 2
+        run: xvfb-run -a java -cp target/test-classes:target/geometry-lab-1.0.0.jar com.nikolat24.geometry.app.DesktopSmoke

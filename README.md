@@ -1,15 +1,36 @@
 # Geometry Lab
 
-Geometry Lab is a Java 17 library and command-line calculator for planar geometry. It finds the convex hull of a point set and computes the resulting polygon’s area, perimeter and centroid. The library also supports lines, segments, triangles and circles.
+Click anywhere on the grid to see which points shape a convex hull. Geometry Lab draws the boundary and updates its area, perimeter and centroid as you add or remove points. The desktop app and command-line calculator use the same Java 17 geometry library.
 
-[Move the fourth point](https://nikolatopalov.com/work/geometry-engine/#hull-example) · [Explore the algorithms](src/main/java/com/nikolat24/geometry/algorithms/GeometryAlgorithms.java) · [Read the tests](src/test/java/com/nikolat24/geometry)
+[Try the browser demo](https://nikolatopalov.com/work/geometry-engine/#hull-plot) · [Explore the Java canvas](src/main/java/com/nikolat24/geometry/app/HullCanvas.java) · [Read the algorithm](src/main/java/com/nikolat24/geometry/algorithms/GeometryAlgorithms.java)
 
-## Build and run
+![Geometry Lab desktop canvas with eight points, six hull vertices and an area of 45 square units](docs/canvas.png)
 
-From the repository root, use Maven 3.9 with JDK 17 or 21. Maven fetches the build and test dependencies on the first run. The resulting JAR has no external runtime dependencies.
+## Open the desktop app
+
+From the directory containing `pom.xml`, run these commands with JDK 17 or 21 and Maven 3.9. The first build downloads the build and test dependencies. The resulting JAR uses Swing and needs only Java and a graphical desktop.
 
 ```sh
 mvn clean verify
+java -jar target/geometry-lab-1.0.0.jar --gui
+```
+
+### Which points change the area?
+
+Start with the eight example points. Click the middle of the grid. The new point sits inside the polygon, so the area stays at **45.00**. Now add **(9, 9)** using the coordinate fields. The area rises to **52.50**, yet the hull still has six vertices. The new point takes the place of (8, 7) on the boundary.
+
+- **Add point** accepts coordinates from 0 to 10 in steps of 0.1. Press Enter in either field or click the grid. The canvas accepts up to 100 distinct points.
+- **Remove last** deletes the most recently added point.
+- **Remove all points** leaves a blank grid. A single point or a straight line has zero area. Perimeter and centroid appear when the points form a polygon.
+- **Reset points** restores the original example and the input values.
+
+The [browser version](https://nikolatopalov.com/work/geometry-engine/#hull-plot) uses TypeScript and SVG. It starts with the same points and reports the hull area. The Java desktop app also shows the perimeter, centroid and cursor coordinates.
+
+## Run the calculator
+
+Omit `--gui` to print the built-in example, or pass your own point list. The console works on machines without a display.
+
+```sh
 java -jar target/geometry-lab-1.0.0.jar "0,0;4,0;0,3;1,1"
 ```
 
@@ -63,4 +84,8 @@ class Example {
 
 ## Verification
 
-[CI](.github/workflows/verify.yml) runs the JUnit suite and the packaged demo on JDK 17 and 21. The [invariant tests](src/test/java/com/nikolat24/geometry/GeometryInvariantsTest.java) generate 100 seeded point clouds. For each one, they check that every point lies on or to the left of every directed hull edge, shuffling the input preserves the hull, and taking the hull twice gives the same result. [Boundary tests](src/test/java/com/nikolat24/geometry/GeometryBoundaryTest.java) and [CLI tests](src/test/java/com/nikolat24/geometry/app/GeometryLabAppTest.java) cover numerical limits and input errors.
+[GitHub Actions](https://github.com/NikolaT24/Geometry-Java-Project/actions/workflows/verify.yml) runs **48 JUnit tests** on JDK 17 and 21. A separate [desktop check](src/test/java/com/nikolat24/geometry/app/DesktopSmoke.java) opens the packaged Swing app on a virtual display, clicks the plot, resizes the window and exercises the controls.
+
+The [canvas tests](src/test/java/com/nikolat24/geometry/app/GeometryDesktopTest.java) check input validation, measurement updates, resizing, clearing and resetting. [Grid tests](src/test/java/com/nikolat24/geometry/app/HullModelTest.java) check the pixel-to-coordinate conversion for every position on the 0.1 grid at three scales.
+
+The [invariant tests](src/test/java/com/nikolat24/geometry/GeometryInvariantsTest.java) generate 100 seeded point clouds. For each one, they check that every point lies on or to the left of every directed hull edge, shuffling the input preserves the hull, and taking the hull twice gives the same result. [Boundary tests](src/test/java/com/nikolat24/geometry/GeometryBoundaryTest.java) and [CLI tests](src/test/java/com/nikolat24/geometry/app/GeometryLabAppTest.java) cover numerical limits and input errors.
