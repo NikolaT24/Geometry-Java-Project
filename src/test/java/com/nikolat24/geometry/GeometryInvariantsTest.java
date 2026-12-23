@@ -131,6 +131,19 @@ class GeometryInvariantsTest {
     assertEquals(2.0 / 3, triangle.centroid().x() / 1e308, 1e-15);
   }
 
+  @Test
+  void rightAngleTestSurvivesOverflowingEdgeDifferences() {
+    double m = Double.MAX_VALUE;
+    Point2D left = new Point2D(-m, 0), right = new Point2D(m, 0);
+    Point2D top = new Point2D(0, m), bottom = new Point2D(0, -m);
+    assertTrue(new Triangle(left, right, top).isRight());
+    assertTrue(new Triangle(bottom, right, top).isRight());
+    // Only the horizontal difference overflows. Both components must scale together.
+    assertTrue(new Triangle(left, new Point2D(m, m), new Point2D(-0.75 * m, -m / 2)).isRight());
+    assertFalse(new Triangle(left, right, new Point2D(0, m / 2)).isRight());
+    assertFalse(new Triangle(new Point2D(-m, m), new Point2D(m, -m), top).isRight());
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"1,2,", "1,,2", "1,2)", "(1,2", "1,NaN", "1e700,2", "1F,2", "0x1p0,2"})
   void malformedCoordinatesAreRejected(String text) {
