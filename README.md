@@ -84,7 +84,7 @@ class Example {
 
 ## Verification
 
-[GitHub Actions](https://github.com/NikolaT24/Geometry-Java-Project/actions/workflows/verify.yml) runs **48 JUnit tests** on JDK 17 and 21. A separate [desktop check](src/test/java/com/nikolat24/geometry/app/DesktopSmoke.java) opens the packaged Swing app on a virtual display, clicks the plot, resizes the window and exercises the controls.
+[GitHub Actions](https://github.com/NikolaT24/Geometry-Java-Project/actions/workflows/verify.yml) runs **49 JUnit tests** on JDK 17 and 21. A separate [desktop check](src/test/java/com/nikolat24/geometry/app/DesktopSmoke.java) opens the packaged Swing app on a virtual display, clicks the plot, resizes the window and exercises the controls.
 
 The [canvas tests](src/test/java/com/nikolat24/geometry/app/GeometryDesktopTest.java) check input validation, measurement updates, resizing, clearing and resetting. [Grid tests](src/test/java/com/nikolat24/geometry/app/HullModelTest.java) check the pixel-to-coordinate conversion for every position on the 0.1 grid at three scales.
 
