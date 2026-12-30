@@ -1,0 +1,20 @@
+{
+  "name": "Geometry Lab · Java 17",
+  "image": "mcr.microsoft.com/devcontainers/java:17-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": true
+    }
+  },
+  "postCreateCommand": ["mvn", "--batch-mode", "--no-transfer-progress", "verify"],
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "README.md",
+        "src/main/java/com/nikolat24/geometry/algorithms/GeometryAlgorithms.java",
+        "src/test/java/com/nikolat24/geometry/GeometryInvariantsTest.java"
+      ]
+    }
+  }
+}

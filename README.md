@@ -28,6 +28,8 @@ The [browser version](https://nikolatopalov.com/work/geometry-engine/#hull-plot)
 
 ## Run the calculator
 
+[Open the Java calculator in Codespaces](https://codespaces.new/NikolaT24/Geometry-Java-Project). Setup builds and tests the JAR with Java 17 and Maven. Once the build finishes, try the command below and change the last point to `4,3`. The area doubles. For an interactive canvas without a desktop, use the [browser demo](https://nikolatopalov.com/work/geometry-engine/#hull-plot).
+
 Omit `--gui` to print the built-in example, or pass your own point list. The console works on machines without a display.
 
 ```sh
