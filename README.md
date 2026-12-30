@@ -1,5 +1,7 @@
 # Geometry Lab
 
+[![Geometry Lab on Java 17 and 21](https://github.com/NikolaT24/Geometry-Java-Project/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/NikolaT24/Geometry-Java-Project/actions/workflows/verify.yml)
+
 Click anywhere on the grid to see which points shape a convex hull. Geometry Lab draws the boundary and updates its area, perimeter and centroid as you add or remove points. The desktop app and command-line calculator use the same Java 17 geometry library.
 
 [Try the browser demo](https://nikolatopalov.com/work/geometry-engine/#hull-plot) · [Explore the Java canvas](src/main/java/com/nikolat24/geometry/app/HullCanvas.java) · [Read the algorithm](src/main/java/com/nikolat24/geometry/algorithms/GeometryAlgorithms.java)
@@ -86,7 +88,7 @@ class Example {
 
 ## Verification
 
-[GitHub Actions](https://github.com/NikolaT24/Geometry-Java-Project/actions/workflows/verify.yml) runs **49 JUnit tests** on JDK 17 and 21. A separate [desktop check](src/test/java/com/nikolat24/geometry/app/DesktopSmoke.java) opens the packaged Swing app on a virtual display, clicks the plot, resizes the window and exercises the controls.
+GitHub Actions runs **49 JUnit tests** on JDK 17 and 21. A separate [desktop check](src/test/java/com/nikolat24/geometry/app/DesktopSmoke.java) opens the packaged Swing app on a virtual display, clicks the plot, resizes the window and exercises the controls.
 
 The [canvas tests](src/test/java/com/nikolat24/geometry/app/GeometryDesktopTest.java) check input validation, measurement updates, resizing, clearing and resetting. [Grid tests](src/test/java/com/nikolat24/geometry/app/HullModelTest.java) check the pixel-to-coordinate conversion for every position on the 0.1 grid at three scales.
 
